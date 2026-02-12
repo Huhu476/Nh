@@ -1,0 +1,187 @@
+--====================================================
+-- 🔐 KEY SYSTEM | Cube Game | Vinh Inoxur
+--====================================================
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+local VALID_KEY = "192837465_VinhInoxur"
+local KeyPassed = false
+
+-- ===== KEY GUI =====
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KeySystem_Vinh"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 300, 0, 180)
+Frame.Position = UDim2.new(0.5, -150, 0.5, -90)
+Frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0,12)
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1,0,0,40)
+Title.Text = "🔐 NHẬP KEY"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+local Box = Instance.new("TextBox", Frame)
+Box.Size = UDim2.new(0.9,0,0,40)
+Box.Position = UDim2.new(0.05,0,0,55)
+Box.PlaceholderText = "Key từ YouTube Vinh Inoxur"
+Box.Text = ""
+Box.TextColor3 = Color3.new(1,1,1)
+Box.BackgroundColor3 = Color3.fromRGB(35,35,35)
+Box.Font = Enum.Font.Gotham
+Box.TextSize = 14
+Box.ClearTextOnFocus = false
+Instance.new("UICorner", Box).CornerRadius = UDim.new(0,8)
+
+local Btn = Instance.new("TextButton", Frame)
+Btn.Size = UDim2.new(0.9,0,0,40)
+Btn.Position = UDim2.new(0.05,0,0,110)
+Btn.Text = "XÁC NHẬN"
+Btn.BackgroundColor3 = Color3.fromRGB(0,170,255)
+Btn.TextColor3 = Color3.new(1,1,1)
+Btn.Font = Enum.Font.GothamBold
+Btn.TextSize = 15
+Instance.new("UICorner", Btn).CornerRadius = UDim.new(0,8)
+
+local Status = Instance.new("TextLabel", Frame)
+Status.Size = UDim2.new(1,0,0,25)
+Status.Position = UDim2.new(0,0,1,-25)
+Status.Text = ""
+Status.BackgroundTransparency = 1
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 13
+
+Btn.MouseButton1Click:Connect(function()
+    if Box.Text == VALID_KEY then
+        Status.TextColor3 = Color3.fromRGB(80,255,80)
+        Status.Text = "✔ Key đúng, đang load..."
+        task.wait(0.6)
+        KeyPassed = true
+        ScreenGui:Destroy()
+    else
+        Status.TextColor3 = Color3.fromRGB(255,80,80)
+        Status.Text = "✖ Key sai!"
+    end
+end)
+
+-- ⛔ CHẶN LOAD KHI CHƯA CÓ KEY
+repeat task.wait() until KeyPassed
+
+
+--====================================================
+-- Cube Game V1.8 (STABLE FINAL)
+--====================================================
+
+-- ===== SERVICES =====
+local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
+
+-- ===== UI LIB =====
+local Library = loadstring(game:HttpGet(
+"https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"
+))()
+
+local Window = Library.CreateLib("Cube Game | Vinh Inoxur","DarkTheme")
+
+-- ===== GUI SCALE =====
+task.spawn(function()
+    task.wait(0.2)
+    for _,v in pairs(CoreGui:GetChildren()) do
+        if v.Name:find("Kavo") then
+            local scale = Instance.new("UIScale")
+            scale.Scale = 0.65
+            scale.Parent = v
+        end
+    end
+end)
+
+-- ===== VARIABLES =====
+local AutoSuper = false
+local AutoGolden = false
+local AutoBuff = false
+
+local SUPER_COOLDOWN = 7
+local BUFF_COOLDOWN = 900
+local lastBuff = 0
+
+local AntiLag = false
+local Conn
+
+-- ===== TP POS =====
+local TP_SUPER = CFrame.new(24.1219921,23.7067757,-0.209543303)
+local TP_SUPER_WAIT = CFrame.new(15.6163664,22.7067757,8.7906847)
+local BUFF_POS = CFrame.new(-44.2011337,27.7410202,27.8402119)
+
+-- ===== TAB =====
+local Tab1 = Window:NewTab("Auto Farm")
+local SecSuper = Tab1:NewSection("Farm Super Cube")
+local SecGolden = Tab1:NewSection("Farm Golden Cube")
+local SecBuff = Tab1:NewSection("Farm Buff")
+
+-- ===== SUPER =====
+SecSuper:NewToggle("Auto TP Super (7s)","",function(v)
+    AutoSuper = v
+    task.spawn(function()
+        while AutoSuper do
+            local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if not hrp then task.wait(0.5) continue end
+            hrp.CFrame = TP_SUPER
+            task.wait(0.4)
+            hrp.CFrame = TP_SUPER_WAIT
+            task.wait(SUPER_COOLDOWN - 0.4)
+        end
+    end)
+end)
+
+-- ===== GOLDEN =====
+local GoldenUsed = {}
+SecGolden:NewToggle("Auto TP Golden Cube","One-shot",function(v)
+    AutoGolden = v
+end)
+
+task.spawn(function()
+    while task.wait(0.6) do
+        if not AutoGolden then continue end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then continue end
+        for _,obj in pairs(Workspace:GetDescendants()) do
+            if obj.Name == "GoldenCube" then
+                local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+                if part and not GoldenUsed[part] then
+                    GoldenUsed[part] = true
+                    hrp.CFrame = part.CFrame + Vector3.new(0,3,0)
+                    break
+                end
+            end
+        end
+    end
+end)
+
+-- ===== BUFF =====
+SecBuff:NewToggle("Auto x10 Buff","15 phút",function(v)
+    AutoBuff = v
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if not AutoBuff then continue end
+        if os.clock() - lastBuff < BUFF_COOLDOWN then continue end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            hrp.CFrame = BUFF_POS + Vector3.new(0,2,0)
+            task.wait(4)
+            lastBuff = os.clock()
+        end
+    end
+end)
